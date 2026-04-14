@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NBA PRO SCOUTING - 职业选秀评估</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,900;1,900&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        nbaBlue: '#1D428A',
+                        nbaRed: '#C8102E',
+                        nbaGold: '#FDB927',
+                        scoutDark: '#050505',
+                        panelGray: '#121212',
+                    },
+                    fontFamily: {
+                        nba: ['Barlow Condensed', 'sans-serif'],
+                        sports: ['Oswald', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .scout-bg {
+                background-color: #050505;
+                background-image: 
+                    radial-gradient(circle at 50% 50%, #1a1a1a 0%, #050505 100%),
+                    url('https://www.transparenttextures.com/patterns/carbon-fibre.png');
+            }
+            .border-gradient {
+                border: 1px solid transparent;
+                background: linear-gradient(#121212, #121212) padding-box,
+                            linear-gradient(90deg, #1D428A, #C8102E) border-box;
+            }
+            .player-card-glow {
+                box-shadow: 0 0 30px rgba(29, 66, 138, 0.2);
+            }
+        }
+        .page-enter { animation: fadeInUp 0.5s ease-out forwards; }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="scout-bg min-h-screen text-gray-200 font-sans">
+
+<nav class="border-b border-white/10 bg-black/90 sticky top-0 z-50">
+    <div class="container mx-auto px-6 py-3 flex justify-between items-center max-w-5xl">
+        <div class="flex items-center gap-3">
+            <img src="https://cdn.nba.com/logos/leagues/logo-nba.svg" class="h-6" alt="NBA">
+            <span class="h-4 w-[1px] bg-white/20"></span>
+            <h1 class="font-nba text-2xl font-black italic tracking-tighter text-white">PRO <span class="text-nbaRed">SCOUTER</span></h1>
+        </div>
+        <div class="font-sports text-[10px] tracking-[3px] text-gray-500 uppercase">
+            Authentication: <span class="text-nbaGold">Tier 1 Scout</span>
+        </div>
+    </div>
+</nav>
+
+<main class="container mx-auto px-4 py-10 max-w-3xl">
+    
+    <div id="start-page" class="text-center py-16 page-enter">
+        <div class="mb-8">
+            <i class="fa fa-id-card-o text-nbaGold text-5xl mb-4"></i>
+            <h2 class="text-6xl sm:text-7xl font-nba font-black italic uppercase leading-none text-white tracking-tighter">
+                2026 PLAYER<br><span class="text-nbaRed">PROFILING</span>
+            </h2>
+            <p class="mt-6 text-gray-400 font-medium text-lg max-w-md mx-auto">
+                “作为一名职业球探，我需要你诚实地回答以下32个决策场景，来确定你的竞技灵魂属于哪位超级巨星。”
+            </p>
+        </div>
+        
+        <button id="start-btn" class="bg-white text-black font-nba font-black italic text-3xl py-4 px-16 hover:bg-nbaRed hover:text-white transition-all transform hover:scale-105 shadow-2xl">
+            INITIALIZE SCOUTING
+        </button>
+    </div>
+
+    <div id="test-page" class="hidden page-transition">
+        <div class="mb-6 flex items-end justify-between border-b border-white/10 pb-4">
+            <div>
+                <div class="text-[10px] font-sports text-gray-500 tracking-widest uppercase">Analyzing Logic...</div>
+                <div class="text-3xl font-nba font-black italic text-nbaGold" id="progress-text">DATA POINT 01</div>
+            </div>
+            <div class="w-48 h-1.5 bg-white/5 rounded-full overflow-hidden">
+                <div id="progress-bar" class="h-full bg-nbaRed transition-all duration-500" style="width: 3%"></div>
+            </div>
+        </div>
+
+        <div class="border-gradient rounded-sm p-8 sm:p-12 mb-8 bg-panelGray/80">
+            <h3 id="question-text" class="text-2xl sm:text-3xl font-nba font-black italic text-white mb-10 leading-snug tracking-tight uppercase"></h3>
+            <div id="options-container" class="space-y-4"></div>
+        </div>
+
+        <div class="flex justify-between items-center">
+            <button id="prev-btn" class="hidden text-gray-500 hover:text-nbaGold font-nba italic text-xl transition-colors">
+                <i class="fa fa-long-arrow-left"></i> RE-EVALUATE
+            </button>
+            <div id="prev-spacer" class="w-10"></div>
+            
+            <button id="next-btn" disabled class="bg-gray-800 text-gray-500 font-nba italic font-black text-2xl py-3 px-10 cursor-not-allowed transition-all">
+                NEXT SEGMENT <i class="fa fa-caret-right ml-2"></i>
+            </button>
+        </div>
+    </div>
+
+    <div id="result-page" class="hidden page-enter">
+        <div class="bg-panelGray border border-white/10 rounded-sm overflow-hidden shadow-2xl">
+            <div class="relative h-64 bg-gradient-to-r from-black to-nbaBlue overflow-hidden flex items-center">
+                <div class="absolute inset-0 opacity-30 bg-[url('https://www.transparenttextures.com/patterns/dark-matter.png')]"></div>
+                <div class="absolute right-0 bottom-0 h-full w-1/2 flex items-end justify-end pointer-events-none">
+                    <img id="result-photo" src="" class="h-[120%] object-contain filter drop-shadow-[0_0_20px_rgba(0,0,0,0.8)]" alt="Star">
+                </div>
+                <div class="relative z-10 px-8">
+                    <div class="text-nbaGold font-sports text-sm tracking-[0.3em] uppercase mb-2">Internal Profile</div>
+                    <h2 id="result-type" class="text-5xl font-nba font-black italic text-white leading-none tracking-tighter uppercase"></h2>
+                    <div class="mt-4 inline-block bg-nbaRed px-3 py-1 text-xs font-bold italic" id="result-tagline"></div>
+                </div>
+            </div>
+
+            <div class="p-8 grid sm:grid-cols-3 gap-8">
+                <div class="sm:col-span-2 space-y-6">
+                    <div>
+                        <h4 class="text-[10px] font-sports text-gray-500 tracking-widest uppercase mb-3">Professional Comparisons</h4>
+                        <div id="result-players" class="flex flex-wrap gap-2"></div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-white/5 p-4 border-t border-nbaBlue/30">
+                            <h4 class="text-[10px] font-sports text-nbaBlue tracking-widest uppercase mb-2">Technical Traits</h4>
+                            <p id="result-traits" class="text-sm text-gray-300 leading-relaxed"></p>
+                        </div>
+                        <div class="bg-white/5 p-4 border-t border-nbaRed/30">
+                            <h4 class="text-[10px] font-sports text-nbaRed tracking-widest uppercase mb-2">Strategic Impact</h4>
+                            <p id="result-performance" class="text-sm text-gray-300 leading-relaxed"></p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-black/50 p-6 flex flex-col justify-center border-l border-white/5">
+                    <div class="text-center mb-4 text-nbaGold font-sports text-xs uppercase tracking-widest">Expert Evaluation</div>
+                    <p id="result-fans" class="text-lg italic font-serif text-gray-300 text-center leading-tight"></p>
+                    <div class="mt-8">
+                        <button id="restart-btn" class="w-full bg-white text-black font-nba font-black italic py-3 hover:bg-nbaGold transition-colors">NEW SESSION</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+// 职业球探语境题目重写
+const questions = [
+    // B - 进攻球权与终结逻辑 (8题)
+    { text:"转换快攻瞬间，你的大脑扫描场面后的第一优先级是？", dim:"B", opt:[{txt:"寻找快下队友，第一时间球权再分配", val:0},{txt:"根据防守对位空隙，决定持球推进或出球", val:0.5},{txt:"锁定篮筐，作为终结者强行冲击禁区", val:1}]},
+    { text:"在半场阵地战体系中，你更倾向于扮演哪种角色来撕裂防守？", dim:"B", opt:[{txt:"弧顶发牌，通过挡拆调度全队进攻弧线", val:0},{txt:"作为中转站，在移动中进行战术衔接", val:0.5},{txt:"强侧单挑或接球投篮，直接终结进攻周期", val:1}]},
+    { text:"当你的个人进攻火感正热，但战术要求将球导向弱侧空位时？", dim:"B", opt:[{txt:"绝对执行战术，相信空位是更好的概率选择", val:0},{txt:"观察防守轮转，若能强吃则优先个人攻击", val:0.5},{txt:"无视战术指令，用个人状态强行接管比赛", val:1}]},
+    { text:"关于‘持球’，你最真实的竞技反馈是？", dim:"B", opt:[{txt:"没有球权在手，我的战术价值会下降50%", val:0},{txt:"我能适应任何持球比例，随遇而安", val:0.5},{txt:"我更享受通过无球跑位撕扯空间后的轻松得分", val:1}]},
+    { text:"比赛进入Q4生死关头，你更希望由谁来启动最后一次进攻？", dim:"B", opt:[{txt:"由我发起挡拆，寻找场上最优的出球点", val:0},{txt:"由教练组布置战术，我执行其中的关键一环", val:0.5},{txt:"毫无疑问，清空一侧让我进行1V1单挑终结", val:1}]},
+    { text:"对于‘独’这个评价，你的职业理解是？", dim:"B", opt:[{txt:"这是对一个无法串联队友球员的贬义称呼", val:0},{txt:"只是战术权重不同，并没有绝对的褒贬", val:0.5},{txt:"这是对核心球员得分意志的一种变相认可", val:1}]},
+    { text:"你认为在一支争冠球队中，你的最佳触球频率应当是？", dim:"B", opt:[{txt:"类似组织核心，掌控球队进攻的所有起手式", val:0},{txt:"根据对位优势，阶段性掌控球权", val:0.5},{txt:"作为定点炮台或内线支点，触球即终结", val:1}]},
+    { text:"在高强度的双人包夹下，你的下意识动作通常是？", dim:"B", opt:[{txt:"极其冷静地在包夹闭合前寻找到底角空位", val:0},{txt:"通过运球寻找包夹缝隙，尝试强行穿针", val:0.5},{txt:"尝试后撤步跳投或造成对手防守侵犯", val:1}]},
+
+    // D - 防守纪律与身体对抗 (8题)
+    { text:"当对方核心球员发起单挑，你作为防守者的心理逻辑是？", dim:"D", opt:[{txt:"死贴不放，宁可犯规也要破坏其进攻节奏", val:0},{txt:"维持防守半径，诱导其进入预设的协防区", val:0.5},{txt:"保持距离，优先保护篮板并寻找反击机会", val:1}]},
+    { text:"在领先20分的垃圾时间里，你在防守端表现出的倾向是？", dim:"D", opt:[{txt:"依然全场紧逼，这是对比赛和对手的尊重", val:0},{txt:"保持适度强度，确保不出现低级漏人", val:0.5},{txt:"防守端‘关机’，将精力转到进攻端的秀场", val:1}]},
+    { text:"你如何看待‘用犯规阻止对手必进球’的策略？", dim:"D", opt:[{txt:"职业篮球的必修课，哪怕背上违体也值", val:0},{txt:"取决于犯规数压力和比赛剩余时间", val:0.5},{txt:"不倾向犯规，更愿意相信自己的盖帽预判", val:1}]},
+    { text:"在球探报告中，你希望防守端哪项数据被加粗标红？", dim:"D", opt:[{txt:"干扰投篮次数与防守篮板卡位率", val:0},{txt:"换防全位置的适配能力与全能性", val:0.5},{txt:"充满侵略性的抢断与追身盖帽数量", val:1}]},
+    { text:"面对一名身体素质远强于你的对手，你会？", dim:"D", opt:[{txt:"用身体对抗消耗其体能，即便满身大汗", val:0},{txt:"利用脚步和防守陷阱让其陷入失误麻烦", val:0.5},{txt:"战略性放空，赌其手感无法维持全场", val:1}]},
+    { text:"当队友在防守端出现沟通失误导致漏人，你的第一反应？", dim:"D", opt:[{txt:"舍身堵枪眼，不计代价地进行补位防守", val:0},{txt:"提醒队友注意，并尽可能干扰对方投篮", val:0.5},{txt:"无奈摊手，这显然是不可饶恕的队友失误", val:1}]},
+    { text:"关于‘防守赢得冠军’，你的真实认同度是？", dim:"D", opt:[{txt:"百分之百，防守是我的信仰和根基", val:0},{txt:"认同，但我认为进攻同样可以带动防守", val:0.5},{txt:"进攻才是最有效的防守，得分才是硬道理", val:1}]},
+    { text:"你更不能接受哪种职业污点？", dim:"D", opt:[{txt:"被对手在头上予取予求，防守被打穿", val:0},{txt:"数据平平，全场没有任何存在感", val:0.5},{txt:"球队赢球，但我的个人得分没达到预期", val:1}]},
+
+    // R - 战术韧性与比赛节奏 (8题)
+    { text:"当教练临时变阵要求你改打不熟悉的战术位时？", dim:"R", opt:[{txt:"迅速理解战术意图并精准执行新定位", val:0},{txt:"尝试适应，但在执行中会有明显的生疏感", val:0.5},{txt:"感到受限，更倾向于回归自己熟悉的打法", val:1}]},
+    { text:"你认为‘篮球艺术’最高级的表现形式是？", dim:"R", opt:[{txt:"像马刺一样如钟表般精准的团队导球", val:0},{txt:"结合挡拆与个人能力的现代进攻流派", val:1},{txt:"像库里或哈登般改变防守阵型的极致个人秀", val:1}]},
+    { text:"当你的常规进攻套路被对手摸透，你的应对是？", dim:"R", opt:[{txt:"回归基础，通过寻找空切或掩护维持效率", val:0},{txt:"增加变化的节奏，在博弈中寻找新空当", val:0.5},{txt:"凭借超强天赋强行硬解，不信邪地再来一次", val:1}]},
+    { text:"你更擅长在什么样的竞技节奏中生存？", dim:"R", opt:[{txt:"充满战术细节的半场压节奏阵地战", val:0},{txt:"能屈能伸，快慢结合的混合节奏", val:0.5},{txt:"极致推速度，打乱对手防守部署的快跑轰", val:1}]},
+    { text:"在一场势均力敌的较量中，你更相信？", dim:"R", opt:[{txt:"战术的颗粒度，每个掩护都要到位", val:0},{txt:"球星的成色，战术只是给巨星搭的舞台", val:0.5},{txt:"临场的直觉，打破常规的即兴发挥", val:1}]},
+    { text:"大比分落后进入追分模式，你的首选策略是？", dim:"R", opt:[{txt:"从防守做起，通过高成功率的2分稳住战局", val:0},{txt:"平衡得分速度，通过挡拆寻找追分空当", val:0.5},{txt:"不解释连招，顶着防守狂扔3分搏命", val:1}]},
+    { text:"关于‘篮球智商（IQ）’，你的自我评估是？", dim:"R", opt:[{txt:"我是场上的教练，能看穿对手所有防守陷阱", val:0},{txt:"够用，我能很好地执行教练的意图", val:0.5},{txt:"我是靠本能和肌肉记忆打球的天赋型选手", val:1}]},
+    { text:"你最讨厌什么样的场上队友？", dim:"R", opt:[{txt:"不跑战术乱打，透支球队化学反应的人", val:0},{txt:"执行力尚可但缺乏关键时刻血性的人", val:0.5},{txt:"只会机械跑位，完全不懂临场变通的机器人", val:1}]},
+
+    // L - 领袖气质与更衣室文化 (8题)
+    { text:"作为领袖，当球队处于连败的低谷，你会选择？", dim:"L", opt:[{txt:"在更衣室大声质问每个人，激发球队血性", val:1},{txt:"带头训练，用沉默的身体力行影响队友", val:0.5},{txt:"组织聚餐或私下交流，缓和更衣室压力", val:1}]},
+    { text:"当你的首发位被更有天赋的新秀取代时？", dim:"L", opt:[{txt:"作为导师，毫无保留地传授比赛经验", val:1},{txt:"保持竞争，在训练中证明自己才该首发", val:0.5},{txt:"寻求交易，我必须在能打首发的球队效力", val:0}]},
+    { text:"比赛中裁判出现争议判罚，你会？", dim:"L", opt:[{txt:"作为唯一代表去和裁判据理力争", val:1},{txt:"不去理会，专注于下一次进攻防守", val:0},{txt:"示意全队冷静，不要因为情绪毁掉比赛", val:1}]},
+    { text:"在关键的暂停期间，你的通常状态是？", dim:"L", opt:[{txt:"主动拿过战术板，和教练共同商讨对策", val:1},{txt:"站在队友中间，大声鼓劲并重申防守要点", val:1},{txt:"专注听讲，消化教练布置的每一个环节", val:0}]},
+    { text:"关于‘领袖感’，你认为最重要的底色是？", dim:"L", opt:[{txt:"绝对的实力，用进球让所有人闭嘴听话", val:0.5},{txt:"卓越的沟通，让每个人都感到被需要", val:1},{txt:"钢铁般的纪律，对错误零容忍的严苛", val:1}]},
+    { text:"你会主动去承担那些‘数据无法体现’的领导力吗？", dim:"L", opt:[{txt:"是的，这是区分球星与基石的关键指标", val:1},{txt:"偶尔，主要还是看场上竞技状态", val:0.5},{txt:"不，作为核心我只负责把球放进篮筐", val:0}]},
+    { text:"如果有队友在场上被对方恶意侵犯，你的行为是？", dim:"L", opt:[{txt:"第一时间冲上去维护队友，哪怕被吹T", val:1},{txt:"保持冷静，提醒裁判注意对方的动作", val:0.5},{txt:"不管不顾，等哨响后再拉起队友", val:0}]},
+    { text:"如果你的球队夺冠，你认为功劳归属？", dim:"L", opt:[{txt:"每一个甘愿做出牺牲的轮换球员", val:1},{txt:"完美的战术体系与无私的分享球", val:0.5},{txt:"作为核心，我带队战胜了所有的挑战", val:0}]}
+];
+
+const types = {
+    "BDRL":{name:"王朝基石型",emoji:"🏆",tag:"全能统帅 / 攻防一体",players:["詹姆斯","邓肯","塔图姆"],photo:"https://cdn.nba.com/headshots/nba/latest/1040x760/2544.png",traits:"你是任何经理梦寐以求的建队基石。视野开阔，球权处理极度合理且具备领袖威严。",performance:"掌控比赛节奏，关键时刻能通过传球或得分解决问题。",fans:"“球场上的绝对指挥官。”"},
+    "BDRL'":{name:"铁血统帅型",emoji:"🔥",tag:"竞争至上 / 精神图腾",players:["乔丹","科比","巴特勒"],photo:"https://cdn.nba.com/headshots/nba/latest/1040x760/893.png",traits:"你的竞技意志近乎偏执。对胜利的渴求让你在防守端和进攻端都充满侵略性。",performance:"高强度的防守锁死，不讲理的干拔终结。",fans:"“他会为了赢球撕碎对手。”"},
+    "BDR'L":{name:"冷面杀手型",emoji:"❄️",tag:"顶级硬解 / 战术终结",players:["杜兰特","伦纳德","文班亚马"],photo:"https://cdn.nba.com/headshots/nba/latest/1040x760/201142.png",traits:"情绪波动极小。你更像是一台执行得分指令的精密仪器，防守端则是长臂噩梦。",performance:"无死角的个人投射，关键时刻的冷血拦截。",fans:"“沉默中统治比赛的怪物。”"},
+    "BDR'L'":{name:"孤胆英雄型",emoji:"⚔️",tag:"天赋极致 / 个人主义",players:["艾弗森","东契奇","麦迪"],photo:"https://cdn.nba.com/headshots/nba/latest/1040x760/204001.png",traits:"你习惯于一人扛起球队。拥有顶级的持球和创造力，但在领导力表现上偏向个人秀。",performance:"爆炸的得分数据，极高的球权占有率。",fans:"“一个人就是一支军队。”"},
+    "BD'RL":{name:"组织大师型",emoji:"🎯",tag:"战术大脑 / 体系加成",players:["库里","纳什","约基奇"],photo:"https://cdn.nba.com/headshots/nba/latest/1040x760/203999.png",traits:"篮球智商的天花板。你用传球和跑位改变对手防守阵型，让平庸的队友变伟大。",performance:"无处不在的助攻，能够策动全队的进攻狂潮。",fans:"“篮球场上的魔术师。”"},
+    "BD'RL'":{name:"得分狂人型",emoji:"💯",tag:"进攻核心 / 效率至上",players:["哈登","恩比德","布克"],photo:"https://cdn.nba.com/headshots/nba/latest/1040x760/201935.png",traits:"你是进攻端的百科全书。擅长利用规则、空间和节奏获得分数，防守端投入度视情况而定。",performance:"常规赛收割机，极致的个人得分表演。",fans:"“你永远防不住他的得分。”"},
+    "BD'R'L":{name:"飘逸艺术家型",emoji:"✨",tag:"华丽灵动 / 观赏性极佳",players:["欧文","莫兰特","爱德华兹"],photo:"https://cdn.nba.com/headshots/nba/latest/1040x760/202681.png",traits:"球感顶级，动作极富想象力。你是集锦的常客，能用无法预判的动作击碎防线。",performance:"令人惊叹的过人与高难度上篮，情绪化的爆发。",fans:"“上帝穿着篮球鞋在打球。”"},
+    "BD'R'L'":{name:"神经刀型",emoji:"🎲",tag:"奇兵属性 / 不稳定核武",players:["JR史密斯","普尔","蒙克"],photo:"https://cdn.nba.com/headshots/nba/latest/1040x760/1629669.png",traits:"上限乔丹，下限路人。你是教练又爱又恨的球员，手感来时无人能挡。",performance:"短时间内的三分雨，关键时刻的谜之失误。",fans:"“他是改变战局的X因素。”"},
+    "B'DRL":{name:"蓝领领袖型",emoji:"🛡️",tag:"铁血工兵 / 精神领袖",players:["格林","戈贝尔","霍勒迪"],photo:"https://cdn.nba.com/headshots/nba/latest/1040x760/203110.png",traits:"数据无法体现你的价值。你是防守轴心，更衣室的灵魂，甘愿做所有脏活累活。",performance:"锁防对方核心，激情的防守喊话。",fans:"“每一个冠军队都需要的拼图。”"},
+    "B'DRL'":{name:"激情斗士型",emoji:"💪",tag:"能量爆棚 / 无畏冲锋",players:["威少","贝弗利","贝恩"],photo:"https://cdn.nba.com/headshots/nba/latest/1040x760/201566.png",traits:"永动机般的体能。你用身体对抗和无畏的冲锋带动全队，性格火爆但充满斗志。",performance:"充满能量的篮板抢夺，极具侵略性的反击。",fans:"“永远热血的竞技者。”"},
+    "B'DR'L":{name:"3D顶级拼图型",emoji:"🧩",tag:"完美配角 / 极高适配度",players:["克莱","乔治","米卡尔布里奇斯"],photo:"https://cdn.nba.com/headshots/nba/latest/1040x760/202691.png",traits:"不占球权，防守顶级，三分精准。你是任何争冠队最完美的二/三当家人选。",performance:"锁死对方尖刀，冷血的接球投篮。",fans:"“最被低估的战术支点。”"},
+    "B'DR'L'":{name:"内线盾牌型",emoji:"🚫",tag:"禁区守护 / 篮筐保镖",players:["阿德巴约","本华莱士","贾莱特艾伦"],photo:"https://cdn.nba.com/headshots/nba/latest/1040x760/1628389.png",traits:"禁区是你的领地。你用盖帽和篮板建立禁飞区，进攻端简单高效，不占球权。",performance:"强硬的护筐，遮天蔽日的盖帽。",fans:"“内线的禁飞区护卫。”"},
+    "B'D'RL":{name:"团队粘合剂型",emoji:"🤝",tag:"战术辅助 / 场上清道夫",players:["吉诺比利","博格丹","怀特"],photo:"https://cdn.nba.com/headshots/nba/latest/1040x760/1628401.png",traits:"极高的球商和团队意识。你在替补席或关键时刻上场，总能做出最正确的战术决策。",performance:"关键的补位，稳定的空位输出。",fans:"“团队篮球的润滑剂。”"},
+    "B'D'RL'":{name:"超级第六人型",emoji:"⚡",tag:"板凳匪徒 / 微波炉",players:["路威","克劳福德","希罗"],photo:"https://cdn.nba.com/headshots/nba/latest/1040x760/1629639.png",traits:"上场就有贡献，自带进攻体系。你最擅长在主力休息时接管进攻节奏。",performance:"爆发式的得分，节奏感极强的单打。",fans:"“板凳席上的进攻风暴。”"},
+    "B'D'R'L":{name:"关键先生型",emoji:"🍀",tag:"锦鲤体质 / 绝杀属性",players:["霍里","科尔","波普"],photo:"https://cdn.nba.com/headshots/nba/latest/1040x760/203484.png",traits:"平时隐身，关键时刻绝不手软。你拥有罕见的大心脏，天生为大场面而生。",performance:"关键时刻的绝杀，致命的空位投篮。",fans:"“他就是为了这一球而活。”"},
+    "B'D'R'L'":{name:"快乐篮球型",emoji:"😂",tag:"天赋释放 / 纯粹竞技",players:["奥尼尔","霍华德","锡安"],photo:"https://cdn.nba.com/headshots/nba/latest/1040x760/406.png",traits:"你打球充满力量和感染力。你更享受在场上释放天赋带来的快乐，性格开朗有趣。",performance:"炸裂的扣篮，充满力量的内线统治。",fans:"“他让比赛变得像场Party。”"}
+};
+
+let current = 0;
+let userAnswers = new Array(32).fill(null);
+let selected = null;
+
+const $ = id => document.getElementById(id);
+const startPage = $("start-page"), testPage = $("test-page"), resultPage = $("result-page");
+const startBtn = $("start-btn"), nextBtn = $("next-btn"), prevBtn = $("prev-btn"), prevSpacer = $("prev-spacer");
+const qText = $("question-text"), optBox = $("options-container");
+const bar = $("progress-bar"), text = $("progress-text");
+
+startBtn.onclick = ()=>{
+    startPage.classList.add("hidden");
+    testPage.classList.remove("hidden");
+    load();
+};
+
+function updateNextBtn() {
+    if (selected) {
+        nextBtn.disabled = false;
+        nextBtn.className = "bg-nbaRed text-white font-nba italic font-black text-2xl py-3 px-10 transition-all hover:bg-white hover:text-black";
+    } else {
+        nextBtn.disabled = true;
+        nextBtn.className = "bg-gray-800 text-gray-500 font-nba italic font-black text-2xl py-3 px-10 cursor-not-allowed";
+    }
+}
+
+function load(){
+    let q = questions[current];
+    qText.textContent = q.text;
+    optBox.innerHTML = "";
+    selected = userAnswers[current];
+    
+    text.textContent = "DATA POINT " + (current+1 < 10 ? '0'+(current+1) : (current+1));
+    bar.style.width = ((current+1)/32*100)+"%";
+
+    if (current === 0) {
+        prevBtn.classList.add("hidden");
+        prevSpacer.classList.remove("hidden");
+    } else {
+        prevBtn.classList.remove("hidden");
+        prevSpacer.classList.add("hidden");
+    }
+
+    updateNextBtn();
+    
+    q.opt.forEach((o,i)=>{
+        let isChosen = selected && selected.txt === o.txt;
+        let d = document.createElement("div");
+        d.className = `group flex items-center p-5 cursor-pointer transition-all border border-white/5 relative overflow-hidden ${isChosen ? 'bg-white text-black border-nbaGold' : 'bg-black/40 text-gray-400 hover:bg-white/5 hover:border-white/20'}`;
+        
+        d.innerHTML = `
+            <div class="font-nba italic font-black text-4xl mr-6 ${isChosen ? 'text-nbaRed' : 'text-gray-800'}">${i+1}</div>
+            <div class="flex-1 font-sports font-bold tracking-tight text-lg leading-tight uppercase">${o.txt}</div>
+            ${isChosen ? '<div class="absolute right-0 top-0 h-full w-1 bg-nbaGold"></div>' : ''}
+        `;
+        
+        d.onclick = ()=>{
+            selected = o;
+            userAnswers[current] = selected;
+            load();
+        };
+        optBox.appendChild(d);
+    });
+}
+
+prevBtn.onclick = ()=>{ if(current > 0) { current--; load(); }};
+nextBtn.onclick = ()=>{
+    if(!selected) return;
+    current++;
+    if(current<32) load();
+    else calc();
+};
+
+function calc(){
+    let finalScore = {B:0, D:0, R:0, L:0};
+    userAnswers.forEach((ans, index) => {
+        if(ans) finalScore[questions[index].dim] += ans.val;
+    });
+
+    let B = finalScore.B >=4 ? 1 : 0;
+    let D = finalScore.D >=4 ? 1 : 0;
+    let R = finalScore.R >=4 ? 1 : 0;
+    let L = finalScore.L >=4 ? 1 : 0;
+    
+    let code = (B===0?"B":"B'") + (D===0?"D":"D'") + (R===0?"R":"R'") + (L===0?"L":"L'");
+    let r = types[code] || types["BDRL"];
+    
+    $("result-photo").src = r.photo;
+    $("result-type").textContent = r.name;
+    $("result-tagline").textContent = r.tag;
+    
+    let p = $("result-players"); p.innerHTML = "";
+    r.players.forEach(n=>{
+        let s = document.createElement("span");
+        s.className = "px-3 py-1 bg-white/10 text-white font-nba italic text-lg border-l border-nbaGold";
+        s.textContent = n;
+        p.appendChild(s);
+    });
+    
+    $("result-traits").textContent = r.traits;
+    $("result-performance").textContent = r.performance;
+    $("result-fans").textContent = r.fans;
+    
+    testPage.classList.add("hidden");
+    resultPage.classList.remove("hidden");
+}
+
+$("restart-btn").onclick = ()=>{ location.reload(); };
+</script>
+</body>
+</html>
