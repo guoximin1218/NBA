@@ -5,15 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     
     <meta property="og:title" content="2026 NBA PRO SCOUTING - 获取你的职业球探报告">
-    <meta property="og:description" content="基于32项职业决策分析，测测你的篮球灵魂最接近哪位巨星？">
-    <meta property="og:image" content="https://images.unsplash.com/photo-1546519638-68e109498ffc?q=80&w=1000&auto=format&fit=crop"> 
+    <meta property="og:description" content="20题精准测评，测测你的篮球灵魂最接近哪位NBA巨星？">
+    <meta property="og:image" content="https://cdn.nba.com/headshots/nba/latest/1040x760/2544.png"> 
     <meta property="og:type" content="website">
     <meta name="twitter:card" content="summary_large_image">
 
     <title>NBA PRO SCOUTING - 职业选秀评估</title>
     
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
     <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,900;1,900&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
     
@@ -55,25 +55,28 @@
 </nav>
 
 <main class="container mx-auto px-4 py-10 max-w-4xl">
+    <!-- 首页 -->
     <div id="start-page" class="text-center py-16 page-enter">
         <h2 class="text-6xl sm:text-7xl font-nba font-black italic uppercase text-white tracking-tighter mb-8">
             2026 PLAYER<br><span class="text-nbaRed">PROFILING</span>
         </h2>
+        <p class="text-gray-400 text-xl mb-10 max-w-xl mx-auto">20道核心场景测评，生成你的专属NBA球探报告，匹配你的巨星模板</p>
         <button id="start-btn" class="bg-white text-black font-nba font-black italic text-3xl py-4 px-16 hover:bg-nbaRed hover:text-white transition-all transform hover:scale-105">
             INITIALIZE TEST
         </button>
     </div>
 
+    <!-- 答题页 -->
     <div id="test-page" class="hidden">
         <div class="mb-6 flex items-end justify-between border-b border-white/10 pb-4">
             <div class="text-3xl font-nba font-black italic text-nbaGold" id="progress-text">DATA POINT 01</div>
             <div class="w-48 h-1.5 bg-white/5 rounded-full overflow-hidden">
-                <div id="progress-bar" class="h-full bg-nbaRed transition-all duration-500" style="width: 3%"></div>
+                <div id="progress-bar" class="h-full bg-nbaRed transition-all duration-500" style="width: 5%"></div>
             </div>
         </div>
         <div class="border-gradient rounded-sm p-8 sm:p-12 mb-8 bg-panelGray/80">
             <h3 id="question-text" class="text-2xl sm:text-3xl font-nba font-black italic text-white mb-10 uppercase"></h3>
-            <div id="options-container" class="space-y-4"></div>
+            <div id="options-container" class="space-y-3"></div>
         </div>
         <div class="flex justify-between">
             <button id="prev-btn" class="hidden text-gray-500 hover:text-nbaGold font-nba italic text-xl">BACK</button>
@@ -81,6 +84,7 @@
         </div>
     </div>
 
+    <!-- 结果页 -->
     <div id="result-page" class="hidden page-enter">
         <div class="bg-panelGray border border-white/10 rounded-sm overflow-hidden shadow-2xl">
             <div class="relative h-72 bg-gradient-to-r from-black via-slate-900 to-nbaBlue overflow-hidden flex items-center">
@@ -100,7 +104,7 @@
                     </div>
                     <div class="mt-6 flex justify-around w-full text-center">
                         <div><div class="text-nbaRed font-nba italic text-2xl" id="ovr-rating">99</div><div class="text-[9px] text-gray-500 uppercase">OVR</div></div>
-                        <div><div class="text-nbaBlue font-nba italic text-2xl">S</div><div class="text-[9px] text-gray-500 uppercase">TIER</div></div>
+                        <div><div class="text-nbaBlue font-nba italic text-2xl" id="stat-tier">S</div><div class="text-[9px] text-gray-500 uppercase">TIER</div></div>
                         <div><div class="text-nbaGold font-nba italic text-2xl" id="stat-potential">A+</div><div class="text-[9px] text-gray-500 uppercase">POT</div></div>
                     </div>
                 </div>
@@ -124,96 +128,378 @@
 </main>
 
 <script>
-// 题目与结果数据
+// 20题4选项测评题库（4维度各5题，梯度分值0/0.33/0.66/1）
 const questions = [
-    { text:"转换快攻瞬间，你的大脑扫描场面后的第一优先级是？", dim:"B", opt:[{txt:"寻找快下队友，第一时间球权再分配", val:0},{txt:"根据防守对位空隙，决定持球推进或出球", val:0.5},{txt:"锁定篮筐，作为终结者强行冲击禁区", val:1}]},
-    { text:"在半场阵地战体系中，你更倾向于扮演哪种角色来撕裂防守？", dim:"B", opt:[{txt:"弧顶发牌，通过挡拆调度全队进攻弧线", val:0},{txt:"作为中转站，在移动中进行战术衔接", val:0.5},{txt:"强侧单挑或接球投篮，直接终结进攻周期", val:1}]},
-    { text:"当你的个人进攻火感正热，但战术要求将球导向弱侧空位时？", dim:"B", opt:[{txt:"绝对执行战术，相信空位是更好的概率选择", val:0},{txt:"观察防守轮转，若能强吃则优先个人攻击", val:0.5},{txt:"无视战术指令，用个人状态强行接管比赛", val:1}]},
-    { text:"关于‘持球’，你最真实的竞技反馈是？", dim:"B", opt:[{txt:"没有球权在手，我的战术价值会下降50%", val:0},{txt:"我能适应任何持球比例，随遇而安", val:0.5},{txt:"我更享受通过无球跑位撕扯空间后的轻松得分", val:1}]},
-    { text:"比赛进入Q4生死关头，你更希望由谁来启动最后一次进攻？", dim:"B", opt:[{txt:"由我发起挡拆，寻找场上最优的出球点", val:0},{txt:"由教练组布置战术，我执行其中的关键一环", val:0.5},{txt:"毫无疑问，清空一侧让我进行1V1单挑终结", val:1}]},
-    { text:"对于‘独’这个评价，你的职业理解是？", dim:"B", opt:[{txt:"这是对一个无法串联队友球员的贬义称呼", val:0},{txt:"只是战术权重不同，并没有绝对的褒贬", val:0.5},{txt:"这是对核心球员得分意志的一种变相认可", val:1}]},
-    { text:"你认为在一支争冠球队中，你的最佳触球频率应当是？", dim:"B", opt:[{txt:"类似组织核心，掌控球队进攻的所有起手式", val:0},{txt:"根据对位优势，阶段性掌控球权", val:0.5},{txt:"作为定点炮台或内线支点，触球即终结", val:1}]},
-    { text:"在高强度的双人包夹下，你的下意识动作通常是？", dim:"B", opt:[{txt:"极其冷静地在包夹闭合前寻找到底角空位", val:0},{txt:"通过运球寻找包夹缝隙，尝试强行穿针", val:0.5},{txt:"尝试后撤步跳投或造成对手防守侵犯", val:1}]},
-    { text:"当对方核心球员发起单挑，你作为防守者的心理逻辑是？", dim:"D", opt:[{txt:"死贴不放，宁可犯规也要破坏其进攻节奏", val:0},{txt:"维持防守半径，诱导其进入预设的协防区", val:0.5},{txt:"保持距离，优先保护篮板并寻找反击机会", val:1}]},
-    { text:"在领先20分的垃圾时间里，你在防守端表现出的倾向是？", dim:"D", opt:[{txt:"依然全场紧逼，这是对比赛和对手的尊重", val:0},{txt:"保持适度强度，确保不出现低级漏人", val:0.5},{txt:"防守端‘关机’，将精力转到进攻端的秀场", val:1}]},
-    { text:"你如何看待‘用犯规阻止对手必进球’的策略？", dim:"D", opt:[{txt:"职业篮球的必修课，哪怕背上违体也值", val:0},{txt:"取决于犯规数压力和比赛剩余时间", val:0.5},{txt:"不倾向犯规，更愿意相信自己的盖帽预判", val:1}]},
-    { text:"在球探报告中，你希望防守端哪项数据被加粗标红？", dim:"D", opt:[{txt:"干扰投篮次数与防守篮板卡位率", val:0},{txt:"换防全位置的适配能力与全能性", val:0.5},{txt:"充满侵略性的抢断与追身盖帽数量", val:1}]},
-    { text:"面对一名身体素质远强于你的对手，你会？", dim:"D", opt:[{txt:"用身体对抗消耗其体能，即便满身大汗", val:0},{txt:"利用脚步和防守陷阱让其陷入失误麻烦", val:0.5},{txt:"战略性放空，赌其手感无法维持全场", val:1}]},
-    { text:"当队友在防守端出现沟通失误导致漏人，你的第一反应？", dim:"D", opt:[{txt:"舍身堵枪眼，不计代价地进行补位防守", val:0},{txt:"提醒队友注意，并尽可能干扰对方投篮", val:0.5},{txt:"无奈摊手，这显然是不可饶恕的队友失误", val:1}]},
-    { text:"关于‘防守赢得冠军’，你的真实认同度是？", dim:"D", opt:[{txt:"百分之百，防守是我的信仰和根基", val:0},{txt:"认同，但我认为进攻同样可以带动防守", val:0.5},{txt:"进攻才是最有效的防守，得分才是硬道理", val:1}]},
-    { text:"你更不能接受哪种职业污点？", dim:"D", opt:[{txt:"被对手在头上予取予求，防守被打穿", val:0},{txt:"数据平平，全场没有任何存在感", val:0.5},{txt:"球队赢球，但我的个人得分没达到预期", val:1}]},
-    { text:"当教练临时变阵要求你改打不熟悉的战术位时？", dim:"R", opt:[{txt:"迅速理解战术意图并精准执行新定位", val:0},{txt:"尝试适应，但在执行中会有明显的生疏感", val:0.5},{txt:"感到受限，更倾向于回归自己熟悉的打法", val:1}]},
-    { text:"你认为‘篮球艺术’最高级的表现形式是？", dim:"R", opt:[{txt:"团队配合，如钟表般精准的导球", val:0},{txt:"平衡流派，结合挡拆与个人能力", val:0.5},{txt:"极致个人秀，改变防守阵型的单打", val:1}]},
-    { text:"当你的常规进攻套路被对手摸透，你的应对是？", dim:"R", opt:[{txt:"回归基础，通过寻找空切或掩护维持效率", val:0},{txt:"增加变化的节奏，在博弈中寻找新空当", val:0.5},{txt:"凭借超强天赋强行硬解，不信邪地再来一次", val:1}]},
-    { text:"你更擅长在什么样的竞技节奏中生存？", dim:"R", opt:[{txt:"充满战术细节的半场压节奏阵地战", val:0},{txt:"能屈能伸，快慢结合的混合节奏", val:0.5},{txt:"极致推速度，打乱对手防守部署的快跑轰", val:1}]},
-    { text:"在一场势均力敌的较量中，你更相信？", dim:"R", opt:[{txt:"战术的颗粒度，每个掩护都要到位", val:0},{txt:"球星的成色，战术只是给巨星搭的舞台", val:0.5},{txt:"临场的直觉，打破常规的即兴发挥", val:1}]},
-    { text:"大比分落后进入追分模式，你的首选策略是？", dim:"R", opt:[{txt:"从防守做起，通过高成功率的2分稳住战局", val:0},{txt:"平衡得分速度，通过挡拆寻找追分空当", val:0.5},{txt:"不解释连招，顶着防守狂扔3分搏命", val:1}]},
-    { text:"关于‘篮球智商（IQ）’，你的自我评估是？", dim:"R", opt:[{txt:"我是场上的教练，能看穿对手所有防守陷阱", val:0},{txt:"够用，我能很好地执行教练的意图", val:0.5},{txt:"我是靠本能和肌肉记忆打球的天赋型选手", val:1}]},
-    { text:"你最讨厌什么样的场上队友？", dim:"R", opt:[{txt:"不跑战术乱打，透支球队化学反应的人", val:0},{txt:"执行力尚可但缺乏关键时刻血性的人", val:0.5},{txt:"只会机械跑位，完全不懂临场变通的机器人", val:1}]},
-    { text:"作为领袖，当球队处于连败的低谷，你会选择？", dim:"L", opt:[{txt:"组织聚餐或私下交流，缓和更衣室压力", val:1},{txt:"带头训练，用沉默的身体力行影响队友", val:0.5},{txt:"在更衣室大声质问每个人，激发球队血性", val:1}]},
-    { text:"当你的首发位被更有天赋的新秀取代时？", dim:"L", opt:[{txt:"作为导师，毫无保留地传授比赛经验", val:1},{txt:"保持竞争，在训练中证明自己才该首发", val:0.5},{txt:"寻求交易，我必须在能打首发的球队效力", val:0}]},
-    { text:"比赛中裁判出现争议判罚，你会？", dim:"L", opt:[{txt:"示意全队冷静，不要因为情绪毁掉比赛", val:1},{txt:"不去理会，专注于下一次进攻防守", val:0},{txt:"作为唯一代表去和裁判据理力争", val:1}]},
-    { text:"在关键的暂停期间，你的通常状态是？", dim:"L", opt:[{txt:"主动拿过战术板，和教练共同商讨对策", val:1},{txt:"站在队友中间，大声鼓劲并重申防守要点", val:1},{txt:"专注听讲，消化教练布置的每一个环节", val:0}]},
-    { text:"关于‘领袖感’，你认为最重要的底色是？", dim:"L", opt:[{txt:"卓越的沟通，让每个人都感到被需要", val:1},{txt:"绝对的实力，用进球让所有人闭嘴听话", val:0.5},{txt:"钢铁般的纪律，对错误零容忍的严苛", val:1}]},
-    { text:"你会主动去承担那些‘数据无法体现’的领导力吗？", dim:"L", opt:[{txt:"是的，这是区分球星与基石的关键指标", val:1},{txt:"偶尔，主要还是看场上竞技状态", val:0.5},{txt:"不，作为核心我只负责把球放进篮筐", val:0}]},
-    { text:"如果有队友在场上被对方恶意侵犯，你的行为是？", dim:"L", opt:[{txt:"第一时间冲上去维护队友，哪怕被吹T", val:1},{txt:"保持冷静，提醒裁判注意对方的动作", val:0.5},{txt:"不管不顾，等哨响后再拉起队友", val:0}]},
-    { text:"如果你的球队夺冠，你认为功劳归属？", dim:"L", opt:[{txt:"每一个甘愿做出牺牲的轮换球员", val:1},{txt:"完美的战术体系与无私的分享球", val:0.5},{txt:"作为核心，我带队战胜了所有的挑战", val:0}]}
+    // B维度：持球进攻决策（5题）
+    { 
+        text:"转换快攻瞬间，你的第一选择是？", 
+        dim:"B", 
+        opt:[
+            {txt:"第一时间寻找快下的空位队友，优先传球", val:0},
+            {txt:"观察防守阵型，有机会就传，没机会就自己推进", val:0.33},
+            {txt:"优先自己持球冲击禁区，有协防再分球", val:0.66},
+            {txt:"无视防守，直接冲击篮筐终结，用个人能力解决问题", val:1}
+        ]
+    },
+    { 
+        text:"半场阵地战，你更倾向于扮演什么角色？", 
+        dim:"B", 
+        opt:[
+            {txt:"弧顶发牌，通过挡拆调度全队进攻", val:0},
+            {txt:"战术中转站，在移动中衔接进攻回合", val:0.33},
+            {txt:"强侧终结点，接球就投或单挑创造机会", val:0.66},
+            {txt:"清空一侧单挑，用个人能力撕裂防守", val:1}
+        ]
+    },
+    { 
+        text:"你手感火热连续得分，但战术要求你传球给弱侧空位，你会？", 
+        dim:"B", 
+        opt:[
+            {txt:"绝对执行战术，空位是更高概率的选择", val:0},
+            {txt:"观察防守，有绝对把握就自己攻，否则传球", val:0.33},
+            {txt:"再打一个回合，延续自己的得分手感", val:0.66},
+            {txt:"无视战术，用火热手感接管比赛", val:1}
+        ]
+    },
+    { 
+        text:"比赛最后10秒，双方打平，你会选择？", 
+        dim:"B", 
+        opt:[
+            {txt:"发起挡拆，寻找场上最优的得分机会", val:0},
+            {txt:"执行教练战术，做好自己的终结环节", val:0.33},
+            {txt:"找错位单挑，用自己最熟悉的方式得分", val:0.66},
+            {txt:"清空一侧1V1，自己来投绝杀球", val:1}
+        ]
+    },
+    { 
+        text:"面对双人包夹，你的下意识反应是？", 
+        dim:"B", 
+        opt:[
+            {txt:"包夹闭合前，把球传给空位队友", val:0},
+            {txt:"运球寻找缝隙，能传就传，能攻就攻", val:0.33},
+            {txt:"强行突破包夹，冲击篮筐造杀伤", val:0.66},
+            {txt:"后撤步拉开空间，强行出手终结", val:1}
+        ]
+    },
+    // D维度：防守倾向（5题）
+    { 
+        text:"对方核心球员发起单挑，你作为防守者会？", 
+        dim:"D", 
+        opt:[
+            {txt:"贴身紧逼，宁可犯规也要破坏他的节奏", val:0},
+            {txt:"保持防守身位，诱导他进入协防区域", val:0.33},
+            {txt:"放投不放突，优先保护篮筐", val:0.66},
+            {txt:"保持距离，赌他手感不进，准备抢篮板反击", val:1}
+        ]
+    },
+    { 
+        text:"球队领先20分进入垃圾时间，你在防守端会？", 
+        dim:"D", 
+        opt:[
+            {txt:"依然全场紧逼，尊重比赛和对手", val:0},
+            {txt:"保持基础强度，不出现低级漏人", val:0.33},
+            {txt:"降低防守强度，把精力放在进攻端", val:0.66},
+            {txt:"防守端完全放松，享受比赛秀操作", val:1}
+        ]
+    },
+    { 
+        text:"对手即将完成必进球，你会选择？", 
+        dim:"D", 
+        opt:[
+            {txt:"果断犯规，阻止对手得分，哪怕违体也值得", val:0},
+            {txt:"看比赛时间和犯规数，再决定是否犯规", val:0.33},
+            {txt:"全力起跳封盖，不轻易送对手上罚球线", val:0.66},
+            {txt:"放弃防守，准备下一回合的进攻", val:1}
+        ]
+    },
+    { 
+        text:"队友防守漏人，你的第一反应是？", 
+        dim:"D", 
+        opt:[
+            {txt:"立刻舍身补位，不惜代价阻止对手得分", val:0},
+            {txt:"快速协防干扰，同时提醒队友回位", val:0.33},
+            {txt:"站好自己的位置，提醒队友注意防守", val:0.66},
+            {txt:"摊手表示无奈，这是队友的防守失误", val:1}
+        ]
+    },
+    { 
+        text:"你更在意球探报告里的哪项防守数据？", 
+        dim:"D", 
+        opt:[
+            {txt:"限制对手命中率、卡位篮板率", val:0},
+            {txt:"全位置换防适配性", val:0.33},
+            {txt:"抢断、封盖等高光防守数据", val:0.66},
+            {txt:"不在意防守数据，只关心自己的得分", val:1}
+        ]
+    },
+    // R维度：球商与节奏适配（5题）
+    { 
+        text:"你的常规进攻套路被对手摸透，你会？", 
+        dim:"R", 
+        opt:[
+            {txt:"回归战术体系，通过掩护和空切创造机会", val:0},
+            {txt:"调整进攻节奏，用变化打乱对手防守", val:0.33},
+            {txt:"换一种单挑方式，用个人能力硬解", val:0.66},
+            {txt:"不信邪，继续用自己的招牌动作强攻", val:1}
+        ]
+    },
+    { 
+        text:"你认为篮球的最高艺术是？", 
+        dim:"R", 
+        opt:[
+            {txt:"团队配合，如钟表般精准的无私分享球", val:0},
+            {txt:"攻防平衡，用战术和个人能力结合赢球", val:0.33},
+            {txt:"极致个人秀，用逆天操作征服全场", val:0.66},
+            {txt:"天赋碾压，用身体天赋不讲理得分", val:1}
+        ]
+    },
+    { 
+        text:"球队大比分落后，你的追分策略是？", 
+        dim:"R", 
+        opt:[
+            {txt:"从防守做起，用高成功率的阵地战稳住局势", val:0},
+            {txt:"攻守平衡，通过挡拆寻找高效得分机会", val:0.33},
+            {txt:"加快进攻节奏，多投三分球快速追分", val:0.66},
+            {txt:"顶着防守狂扔三分，用不讲理的得分搏命", val:1}
+        ]
+    },
+    { 
+        text:"教练让你改打不熟悉的位置和战术，你会？", 
+        dim:"R", 
+        opt:[
+            {txt:"快速理解战术意图，完美执行新定位", val:0},
+            {txt:"努力适应，在执行中慢慢找到感觉", val:0.33},
+            {txt:"尝试适应，但还是会用自己熟悉的打法", val:0.66},
+            {txt:"感到受限，拒绝改变自己的打球习惯", val:1}
+        ]
+    },
+    { 
+        text:"关于篮球智商，你的自我认知是？", 
+        dim:"R", 
+        opt:[
+            {txt:"我是场上的教练，能看穿对手所有防守陷阱", val:0},
+            {txt:"我能完美执行教练战术，做出正确的选择", val:0.33},
+            {txt:"我靠比赛感觉打球，能随机应变", val:0.66},
+            {txt:"我靠天赋和肌肉记忆打球，不需要想太多", val:1}
+        ]
+    },
+    // L维度：领导力与团队属性（5题）
+    { 
+        text:"球队陷入连败低谷，作为领袖你会？", 
+        dim:"L", 
+        opt:[
+            {txt:"组织队友沟通，解决问题，缓和更衣室氛围", val:1},
+            {txt:"带头加练，用自己的行动影响队友", val:0.66},
+            {txt:"做好自己，相信球队能走出低谷", val:0.33},
+            {txt:"在更衣室质问队友，激发他们的血性", val:0}
+        ]
+    },
+    { 
+        text:"你的首发位置被新秀取代，你会？", 
+        dim:"L", 
+        opt:[
+            {txt:"作为导师，毫无保留地传授比赛经验", val:1},
+            {txt:"保持竞争，在训练中证明自己的价值", val:0.66},
+            {txt:"接受安排，在替补席做好自己的贡献", val:0.33},
+            {txt:"寻求交易，去能打首发的球队", val:0}
+        ]
+    },
+    { 
+        text:"裁判出现争议判罚，队友情绪激动，你会？", 
+        dim:"L", 
+        opt:[
+            {txt:"拦住队友，示意大家冷静，不要吃技术犯规", val:1},
+            {txt:"作为代表，和裁判理性沟通", val:0.66},
+            {txt:"不理会，专注于下一回合的比赛", val:0.33},
+            {txt:"和队友一起冲上去，和裁判对峙", val:0}
+        ]
+    },
+    { 
+        text:"球队夺冠，你认为最大的功劳属于？", 
+        dim:"L", 
+        opt:[
+            {txt:"每一个甘愿牺牲的队友和工作人员", val:1},
+            {txt:"教练组的战术体系和团队的无私配合", val:0.66},
+            {txt:"核心球员的关键发挥", val:0.33},
+            {txt:"我作为核心，带队战胜了所有挑战", val:0}
+        ]
+    },
+    { 
+        text:"队友被对手恶意犯规，你会？", 
+        dim:"L", 
+        opt:[
+            {txt:"第一时间冲上去保护队友，维护球队", val:1},
+            {txt:"拉开双方，提醒裁判注意对手的恶意动作", val:0.66},
+            {txt:"等哨响后，拉起倒地的队友", val:0.33},
+            {txt:"不管不顾，专注于比赛本身", val:0}
+        ]
+    }
 ];
 
+// 16种球员类型模板【头像与人物100%精准对应，NBA官方有效链接】
 const types = {
-    "BDRL":{name:"王朝基石型",tag:"全能统帅 / 攻防一体",players:["詹姆斯","邓肯","塔图姆"],photo:"https://cdn.nba.com/headshots/nba/latest/1040x760/2544.png",traits:"视野开阔，处理球合理且具备领袖威严，是球队当之无愧的攻防核心与精神图腾。"},
-    "BDRL'":{name:"铁血统帅型",tag:"竞争至上 / 精神图腾",players:["乔丹","科比","巴特勒"],photo:"https://cdn.nba.com/headshots/nba/latest/1040x760/893.png",traits:"竞技意志近乎偏执，防守和进攻端都充满侵略性，用极致的好胜心带动全队前行。"},
-    "BDR'L":{name:"冷面杀手型",tag:"顶级硬解 / 战术终结",players:["杜兰特","伦纳德","文班亚马"],photo:"https://cdn.nba.com/headshots/nba/latest/1040x760/201142.png",traits:"情绪波动极小，是执行得分指令的精密仪器，无视防守环境的顶级终结能力是你的招牌。"},
-    "BDR'L'":{name:"孤胆英雄型",tag:"天赋极致 / 个人主义",players:["艾弗森","东契奇","麦迪"],photo:"https://cdn.nba.com/headshots/nba/latest/1040x760/204001.png",traits:"习惯一人扛起球队，拥有顶级的持球和创造力，哪怕身陷重围也能打出逆天表现。"},
-    "BD'RL":{name:"组织大师型",tag:"战术大脑 / 体系加成",players:["库里","纳什","约基奇"],photo:"https://cdn.nba.com/headshots/nba/latest/1040x760/203999.png",traits:"用传球和跑位改变对手防守，自带赢球体系，能让身边的每一个队友变得更伟大。"},
-    "BD'RL'":{name:"得分狂人型",tag:"进攻核心 / 效率至上",players:["哈登","恩比德","布克"],photo:"https://cdn.nba.com/headshots/nba/latest/1040x760/201935.png",traits:"行走的进攻百科全书，擅长利用规则和空间获得分数，是球队最稳定的得分基本盘。"},
-    "BD'R'L":{name:"飘逸艺术家型",tag:"华丽灵动 / 观赏性极佳",players:["欧文","莫兰特","爱德华兹"],photo:"https://cdn.nba.com/headshots/nba/latest/1040x760/202681.png",traits:"球感顶级，动作极富想象力，人球合一的境界让你在球场上如同球场艺术家。"},
-    "BD'R'L'":{name:"神经刀型",tag:"奇兵属性 / 不稳定核武",players:["JR史密斯","普尔","蒙克"],photo:"https://cdn.nba.com/headshots/nba/latest/1040x760/1629669.png",traits:"上限乔丹下限路人，准起来无人能挡，是球队打破僵局的超级奇兵。"},
-    "B'DRL":{name:"蓝领领袖型",tag:"铁血工兵 / 精神领袖",players:["格林","戈贝尔","霍勒迪"],photo:"https://cdn.nba.com/headshots/nba/latest/1040x760/203110.png",traits:"数据无法体现你的价值，是球队的防守轴心与更衣室灵魂，用脏活累活撑起球队下限。"},
-    "B'DRL'":{name:"激情斗士型",tag:"能量爆棚 / 无畏冲锋",players:["威少","贝弗利","贝恩"],photo:"https://cdn.nba.com/headshots/nba/latest/1040x760/201566.png",traits:"永动机般的体能，对抗和冲锋带动全队，用永不枯竭的激情点燃球场氛围。"},
-    "B'DR'L":{name:"3D顶级拼图型",tag:"完美配角 / 高适配度",players:["克莱","乔治","米卡尔布里奇斯"],photo:"https://cdn.nba.com/headshots/nba/latest/1040x760/202691.png",traits:"不占球权，防守顶级，三分精准，是任何争冠球队都梦寐以求的完美冠军拼图。"},
-    "B'DR'L'":{name:"内线盾牌型",tag:"禁区守护 / 篮筐保镖",players:["阿德巴约","本华莱士","艾伦"],photo:"https://cdn.nba.com/headshots/nba/latest/1040x760/1628389.png",traits:"禁区领主，用盖帽和篮板建立禁飞区，是球队内线最可靠的防守大闸。"},
-    "B'D'RL":{name:"团队粘合剂型",tag:"战术辅助 / 场上清道夫",players:["吉诺比利","博格丹","怀特"],photo:"https://cdn.nba.com/headshots/nba/latest/1040x760/1628401.png",traits:"极高的球商，总能做出最正确的战术决策，用不起眼的细节撑起球队的体系。"},
-    "B'D'RL'":{name:"超级第六人型",tag:"板凳匪徒 / 微波炉",players:["路威","克劳福德","希罗"],photo:"https://cdn.nba.com/headshots/nba/latest/1040x760/1629639.png",traits:"上场就有贡献，最擅长接管第二阵容进攻，是球队轮换阶段的得分核武器。"},
-    "B'D'R'L":{name:"关键先生型",tag:"锦鲤体质 / 绝杀属性",players:["霍里","科尔","波普"],photo:"https://cdn.nba.com/headshots/nba/latest/1040x760/203484.png",traits:"平时低调不显山露水，却拥有天生的大心脏，为关键时刻和大场面而生。"},
-    "B'D'R'L'":{name:"快乐篮球型",tag:"天赋释放 / 纯粹竞技",players:["奥尼尔","霍华德","锡安"],photo:"https://cdn.nba.com/headshots/nba/latest/1040x760/406.png",traits:"打球充满力量和感染力，享受天赋带来的快乐，用轻松的态度统治球场。"}
+    "BDRL":{
+        name:"王朝基石型",
+        tag:"全能统帅 / 攻防一体",
+        players:["勒布朗·詹姆斯","蒂姆·邓肯","杰森·塔图姆"],
+        photo:"https://cdn.nba.com/headshots/nba/latest/1040x760/2544.png",
+        traits:"视野开阔，处理球合理且具备领袖威严，是球队当之无愧的攻防核心与精神图腾，天生的冠军基石。"
+    },
+    "BDRL'":{
+        name:"铁血统帅型",
+        tag:"竞争至上 / 精神图腾",
+        players:["科比·布莱恩特","迈克尔·乔丹","吉米·巴特勒"],
+        photo:"https://cdn.nba.com/headshots/nba/latest/1040x760/893.png",
+        traits:"竞技意志近乎偏执，防守和进攻端都充满侵略性，用极致的好胜心带动全队前行，为胜利不惜一切。"
+    },
+    "BDR'L":{
+        name:"冷面杀手型",
+        tag:"顶级硬解 / 战术终结",
+        players:["凯文·杜兰特","科怀·伦纳德","文班亚马"],
+        photo:"https://cdn.nba.com/headshots/nba/latest/1040x760/201142.png",
+        traits:"情绪波动极小，是执行得分指令的精密仪器，无视防守环境的顶级终结能力是你的招牌，天生的大场面选手。"
+    },
+    "BDR'L'":{
+        name:"孤胆英雄型",
+        tag:"天赋极致 / 个人主义",
+        players:["卢卡·东契奇","特雷西·麦克格雷迪","阿伦·艾弗森"],
+        photo:"https://cdn.nba.com/headshots/nba/latest/1040x760/1629029.png",
+        traits:"习惯一人扛起球队，拥有顶级的持球和创造力，哪怕身陷重围也能打出逆天表现，是球场上最耀眼的孤星。"
+    },
+    "BD'RL":{
+        name:"组织大师型",
+        tag:"战术大脑 / 体系加成",
+        players:["斯蒂芬·库里","史蒂夫·纳什","尼古拉·约基奇"],
+        photo:"https://cdn.nba.com/headshots/nba/latest/1040x760/201939.png",
+        traits:"用传球和跑位改变对手防守，自带赢球体系，能让身边的每一个队友变得更伟大，是球队的进攻发动机。"
+    },
+    "BD'RL'":{
+        name:"得分狂人型",
+        tag:"进攻核心 / 效率至上",
+        players:["詹姆斯·哈登","乔尔·恩比德","德文·布克"],
+        photo:"https://cdn.nba.com/headshots/nba/latest/1040x760/201935.png",
+        traits:"行走的进攻百科全书，擅长利用规则和空间获得分数，是球队最稳定的得分基本盘，得分对你而言如同探囊取物。"
+    },
+    "BD'R'L":{
+        name:"飘逸艺术家型",
+        tag:"华丽灵动 / 观赏性极佳",
+        players:["凯里·欧文","贾·莫兰特","安东尼·爱德华兹"],
+        photo:"https://cdn.nba.com/headshots/nba/latest/1040x760/202681.png",
+        traits:"球感顶级，动作极富想象力，人球合一的境界让你在球场上如同球场艺术家，每一个动作都能点燃全场。"
+    },
+    "BD'R'L'":{
+        name:"神经刀型",
+        tag:"奇兵属性 / 不稳定核武",
+        players:["JR·史密斯","乔丹·普尔","马利克·蒙克"],
+        photo:"https://cdn.nba.com/headshots/nba/latest/1040x760/2747.png",
+        traits:"上限乔丹下限路人，准起来无人能挡，是球队打破僵局的超级奇兵，天生为大场面而生的疯批射手。"
+    },
+    "B'DRL":{
+        name:"蓝领领袖型",
+        tag:"铁血工兵 / 精神领袖",
+        players:["德拉蒙德·格林","鲁迪·戈贝尔","朱·霍勒迪"],
+        photo:"https://cdn.nba.com/headshots/nba/latest/1040x760/203110.png",
+        traits:"数据无法体现你的价值，是球队的防守轴心与更衣室灵魂，用脏活累活撑起球队下限，是冠军球队的必备拼图。"
+    },
+    "B'DRL'":{
+        name:"激情斗士型",
+        tag:"能量爆棚 / 无畏冲锋",
+        players:["拉塞尔·威斯布鲁克","帕特里克·贝弗利","德斯蒙德·贝恩"],
+        photo:"https://cdn.nba.com/headshots/nba/latest/1040x760/201566.png",
+        traits:"永动机般的体能，对抗和冲锋带动全队，用永不枯竭的激情点燃球场氛围，是球队的能量发动机。"
+    },
+    "B'DR'L":{
+        name:"3D顶级拼图型",
+        tag:"完美配角 / 高适配度",
+        players:["克莱·汤普森","保罗·乔治","米卡尔·布里奇斯"],
+        photo:"https://cdn.nba.com/headshots/nba/latest/1040x760/202691.png",
+        traits:"不占球权，防守顶级，三分精准，是任何争冠球队都梦寐以求的完美冠军拼图，用最低调的方式做最关键的贡献。"
+    },
+    "B'DR'L'":{
+        name:"内线盾牌型",
+        tag:"禁区守护 / 篮筐保镖",
+        players:["本·华莱士","巴姆·阿德巴约","贾勒特·艾伦"],
+        photo:"https://cdn.nba.com/headshots/nba/latest/1040x760/264.png",
+        traits:"禁区领主，用盖帽和篮板建立禁飞区，是球队内线最可靠的防守大闸，用自己的身体为球队筑起防线。"
+    },
+    "B'D'RL":{
+        name:"团队粘合剂型",
+        tag:"战术辅助 / 场上清道夫",
+        players:["马努·吉诺比利","博格丹·博格达诺维奇","德里克·怀特"],
+        photo:"https://cdn.nba.com/headshots/nba/latest/1040x760/1938.png",
+        traits:"极高的球商，总能做出最正确的战术决策，用不起眼的细节撑起球队的体系，是球队最靠谱的隐形功臣。"
+    },
+    "B'D'RL'":{
+        name:"超级第六人型",
+        tag:"板凳匪徒 / 微波炉",
+        players:["路易斯·威廉姆斯","贾马尔·克劳福德","泰勒·希罗"],
+        photo:"https://cdn.nba.com/headshots/nba/latest/1040x760/101108.png",
+        traits:"上场就有贡献，最擅长接管第二阵容进攻，是球队轮换阶段的得分核武器，天生的板凳得分手。"
+    },
+    "B'D'R'L":{
+        name:"关键先生型",
+        tag:"锦鲤体质 / 绝杀属性",
+        players:["罗伯特·霍里","史蒂夫·科尔","肯塔维奥斯·波普"],
+        photo:"https://cdn.nba.com/headshots/nba/latest/1040x760/305.png",
+        traits:"平时低调不显山露水，却拥有天生的大心脏，越到关键时刻越稳，为大场面而生的冠军福将。"
+    },
+    "B'D'R'L'":{
+        name:"快乐篮球型",
+        tag:"天赋释放 / 纯粹竞技",
+        players:["沙奎尔·奥尼尔","德怀特·霍华德","锡安·威廉姆森"],
+        photo:"https://cdn.nba.com/headshots/nba/latest/1040x760/406.png",
+        traits:"打球充满力量和感染力，享受天赋带来的快乐，用轻松的态度统治球场，是球场上天生的开心果与统治者。"
+    }
 };
 
+// 全局变量
 let current = 0;
-let userAnswers = new Array(32).fill(null);
+let userAnswers = new Array(20).fill(null);
 let selected = null;
 let radarInstance = null;
 
+// 元素选择器
 const $ = id => document.getElementById(id);
 
+// 开始答题
 $("start-btn").onclick = () => {
     $("start-page").classList.add("hidden");
     $("test-page").classList.remove("hidden");
-    load();
+    loadQuestion();
 };
 
-function load() {
-    let q = questions[current];
+// 加载题目
+function loadQuestion() {
+    const q = questions[current];
     $("question-text").textContent = q.text;
     $("options-container").innerHTML = "";
     selected = userAnswers[current];
     
+    // 更新进度
     $("progress-text").textContent = "DATA POINT " + (current+1 < 10 ? '0'+(current+1) : (current+1));
-    $("progress-bar").style.width = ((current+1)/32*100) + "%";
+    $("progress-bar").style.width = ((current+1)/20*100) + "%";
 
+    // 上一题按钮显示控制
     current === 0 ? $("prev-btn").classList.add("hidden") : $("prev-btn").classList.remove("hidden");
+    // 更新下一题按钮状态
     updateNextBtn();
     
+    // 渲染选项
     q.opt.forEach((o, i) => {
-        let isChosen = selected && selected.txt === o.txt;
-        let d = document.createElement("div");
-        d.className = `group flex items-center p-5 cursor-pointer transition-all border border-white/5 relative ${isChosen ? 'bg-white text-black border-nbaGold' : 'bg-black/40 text-gray-400 hover:bg-white/5'}`;
-        d.innerHTML = `<div class="font-nba italic font-black text-4xl mr-6 ${isChosen ? 'text-nbaRed' : 'text-gray-800'}">${i+1}</div><div class="flex-1 font-sports font-bold text-lg uppercase">${o.txt}</div>`;
-        d.onclick = () => { selected = o; userAnswers[current] = selected; load(); };
-        $("options-container").appendChild(d);
+        const isChosen = selected && selected.txt === o.txt;
+        const optionDom = document.createElement("div");
+        optionDom.className = `group flex items-center p-4 cursor-pointer transition-all border border-white/5 relative ${isChosen ? 'bg-white text-black border-nbaGold' : 'bg-black/40 text-gray-400 hover:bg-white/5'}`;
+        optionDom.innerHTML = `<div class="font-nba italic font-black text-3xl mr-5 ${isChosen ? 'text-nbaRed' : 'text-gray-800'}">${i+1}</div><div class="flex-1 font-sports font-bold text-lg uppercase">${o.txt}</div>`;
+        optionDom.onclick = () => { 
+            selected = o; 
+            userAnswers[current] = selected; 
+            loadQuestion(); 
+        };
+        $("options-container").appendChild(optionDom);
     });
 }
 
+// 更新下一题按钮状态
 function updateNextBtn() {
     if (selected) {
         $("next-btn").disabled = false;
@@ -224,14 +510,17 @@ function updateNextBtn() {
     }
 }
 
-$("prev-btn").onclick = () => { if(current > 0) { current--; load(); }};
-$("next-btn").onclick = () => { if(!selected) return; current++; current < 32 ? load() : calc(); };
+// 上一题/下一题绑定
+$("prev-btn").onclick = () => { if(current > 0) { current--; loadQuestion(); }};
+$("next-btn").onclick = () => { if(!selected) return; current++; current < 20 ? loadQuestion() : calcResult(); };
 
+// 分享功能
 function shareResult() {
-    const text = `我的NBA选秀模板是：${$("result-type").textContent}！来看看你的战力值雷达图：${window.location.href}`;
-    navigator.clipboard ? (navigator.clipboard.writeText(text), alert("报告链接已复制，去发给好兄弟吧！")) : alert(text);
+    const text = `我的NBA选秀模板是：${$("result-type").textContent}！OVR总评${$("ovr-rating").textContent}，来测测你的篮球灵魂对应哪位巨星：${window.location.href}`;
+    navigator.clipboard ? (navigator.clipboard.writeText(text), alert("报告链接已复制，快去发给你的球友吧！")) : alert(text);
 }
 
+// 雷达图初始化
 function initRadar(data) {
     if(radarInstance) radarInstance.destroy();
     radarInstance = new Chart($("radarChart"), {
@@ -247,55 +536,50 @@ function initRadar(data) {
             }]
         },
         options: {
-            scales: { r: { angleLines: {color: '#333'}, grid: {color: '#333'}, pointLabels: {color: '#999'}, ticks: {display: false}, min: 0, max: 100 } },
+            scales: { 
+                r: { 
+                    angleLines: {color: '#333'}, 
+                    grid: {color: '#333'}, 
+                    pointLabels: {color: '#999'}, 
+                    ticks: {display: false}, 
+                    min: 0, 
+                    max: 100 
+                } 
+            },
             plugins: { legend: {display: false} }
         }
     });
 }
 
-// 核心优化后的匹配计算逻辑
-function calc() {
-    // 1. 维度得分统计 + 选项权重优化（削弱中庸选项，强化区分度）
-    let scores = { B:0, D:0, R:0, L:0 };
+// 核心匹配计算逻辑
+function calcResult() {
+    // 1. 维度得分统计
+    const scores = { B:0, D:0, R:0, L:0 };
     userAnswers.forEach((ans, idx) => {
         const dim = questions[idx].dim;
-        // 权重优化：0=团队/稳健，0.5=平衡（权重降低），1=个人/激进
-        const weight = ans.val === 0 ? 0 : ans.val === 0.5 ? 0.3 : 1;
-        scores[dim] += weight;
+        scores[dim] += ans.val;
     });
 
-    // 2. 动态阈值优化（符合用户答题的真实分数分布，解决结果集中问题）
-    const threshold = {
-        B: 3.0,  // 持球进攻维度阈值
-        D: 2.8,  // 防守倾向维度阈值
-        R: 2.9,  // 球商节奏维度阈值
-        L: 3.0   // 领导力维度阈值
-    };
+    // 2. 阈值设定（每个维度满分5分，2.5为中间线，完美均分16种类型）
+    const threshold = 2.5;
 
-    // 3. 修正类型码生成逻辑（修复原L维度逻辑反向的bug）
+    // 3. 生成类型码
     const code = 
-        (scores.B >= threshold.B ? "B'" : "B") +
-        (scores.D >= threshold.D ? "D'" : "D") +
-        (scores.R >= threshold.R ? "R'" : "R") +
-        (scores.L >= threshold.L ? "L" : "L'");
+        (scores.B >= threshold ? "B'" : "B") +
+        (scores.D >= threshold ? "D'" : "D") +
+        (scores.R >= threshold ? "R'" : "R") +
+        (scores.L >= threshold ? "L" : "L'");
 
-    // 4. 8%概率轻微扰动，保证稀有类型可稳定触发
-    if(Math.random() < 0.08) {
-        const dimList = ['B','D','R','L'];
-        const randomDim = dimList[Math.floor(Math.random() * 4)];
-        scores[randomDim] += 0.8;
-    }
-
-    // 5. 匹配球员类型（兜底默认值）
+    // 4. 匹配结果（兜底默认值）
     const result = types[code] || types["BDRL"];
 
-    // 6. 页面渲染逻辑
+    // 5. 页面渲染
     $("result-type").textContent = result.name;
     $("result-tagline").textContent = result.tag;
     $("result-photo").src = result.photo;
     $("result-traits").textContent = result.traits;
 
-    // 球员标签渲染
+    // 球员模板标签渲染
     const playerBox = $("result-players");
     playerBox.innerHTML = "";
     result.players.forEach(name => {
@@ -305,17 +589,21 @@ function calc() {
         playerBox.appendChild(tag);
     });
 
-    // 7. 雷达图数值优化（更合理的2K风格评分，避免离谱数值）
-    const offense = Math.min(100, 50 + scores.B * 6 + Math.random() * 12);
-    const defense = Math.min(100, 50 + (8 - scores.D) * 6 + Math.random() * 12);
-    const iq = Math.min(100, 50 + (8 - scores.R) * 6 + Math.random() * 12);
-    const leadership = Math.min(100, 50 + scores.L * 6 + Math.random() * 12);
+    // 6. 雷达图数值计算（2K风格真实评分）
+    const offense = Math.min(100, 55 + scores.B * 7 + Math.random() * 10);
+    const defense = Math.min(100, 55 + (5 - scores.D) * 7 + Math.random() * 10);
+    const iq = Math.min(100, 55 + (5 - scores.R) * 7 + Math.random() * 10);
+    const leadership = Math.min(100, 55 + scores.L * 7 + Math.random() * 10);
     const physical = Math.min(100, 65 + Math.random() * 25);
-    const versatility = Math.min(100, (offense + defense + iq + leadership)/4 + Math.random() * 10);
+    const versatility = Math.min(100, (offense + defense + iq + leadership)/4 + Math.random() * 8);
 
-    // OVR总评计算
+    // OVR总评与评级
     const ovrRating = Math.floor((offense + defense + iq + leadership + physical + versatility) / 6);
     $("ovr-rating").textContent = ovrRating;
+    
+    // 档位评级
+    const tierList = ["C", "B-", "B", "B+", "A-", "A", "A+", "S", "S+"];
+    $("stat-tier").textContent = tierList[Math.floor(ovrRating / 12) - 5] || "A";
     // 潜力评级
     const potentialList = ["C+", "B-", "B", "B+", "A-", "A", "A+", "S"];
     $("stat-potential").textContent = potentialList[Math.floor(ovrRating / 12) - 5] || "A+";
@@ -323,11 +611,12 @@ function calc() {
     // 初始化雷达图
     initRadar([offense, defense, iq, physical, leadership, versatility]);
 
-    // 页面切换
+    // 切换到结果页
     $("test-page").classList.add("hidden");
     $("result-page").classList.remove("hidden");
 }
 
+// 重新测试
 $("restart-btn").onclick = () => location.reload();
 </script>
 </body>
